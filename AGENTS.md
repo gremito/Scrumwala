@@ -41,8 +41,10 @@ quality and security bars apply even though the code is legacy.
 - `routes/web.php` routes (+ `routes/console.php` schedule) · `bootstrap/app.php` middleware · `resources/views/` Blade · `resources/assets/sass/app.scss` + committed `public/css/app.css`
 - `database/migrations/` — **append-only**; never edit existing files.
 - `tests/` PHPUnit · `e2e/` Playwright · `specs/` Spec Kit features (created by the first `/speckit-specify`) · `docs/` engineering docs
+  (`docs/design/` = research/investigation write-ups, not decisions)
 - Do not edit: `vendor/`, `node_modules/`, `resources/assets/sass/bootstrap/`, `resources/assets/less/` (legacy),
-  `.env`, generated `.claude/skills/speckit-*` / `.agents/skills/*` (update via `scripts/update-ai.sh`).
+  `.env`, generated `.claude/skills/speckit-*` / `.agents/skills/*` (update via `scripts/update-ai.sh`) — except the
+  project-authored `.agents/skills/research-and-document/`.
 
 ## 4. Sources of truth
 
@@ -86,6 +88,11 @@ Choose a track by risk (details, Critical checklist: `docs/development/workflow.
 Always: understand the request → check spec/tests → analyse impact → plan → test first → implement → run checks →
 review diff → update docs → report.
 
+**Research / write-up requests** (「調査して」「まとめて」「ドキュメント化して」): use `research-and-document`. Before
+researching, present the research policy (meaning of the terms, sources, scope, section order, output path) and get the
+user's agreement. Follow the requested structure and output location literally, and verify possible proper nouns with an
+exact-match search first.
+
 ## 8. Skill routing
 
 One owner per phase; load a skill only when entering that phase. Full table and conflict rules:
@@ -94,6 +101,7 @@ One owner per phase; load a skill only when entering that phase. Full table and 
 - Implement/TDD/debug/verify: Superpowers (Claude) — inside the Spec Kit tasks, never creating a second plan.
 - CI/CD, security, release, upgrades, ADRs: `ci-cd-and-automation`, `security-and-hardening`, `shipping-and-launch`,
   `deprecation-and-migration`, `documentation-and-adrs`.
+- Research → document: `research-and-document` (policy agreed before research; output in `docs/design/`).
 - Exploratory QA: Playwright MCP (`http://127.0.0.1:8080` only). Review: a *different* session/agent.
 - Laravel/AI SDK context: `laravel-boost` MCP (runs in the container; `search-docs` queries Laravel's hosted docs API —
   send no project data) and Boost skills `ai-sdk-development`, `laravel-best-practices`, `testing-best-practices`.
