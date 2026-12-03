@@ -12,3 +12,8 @@ network_access = false
 [mcp_servers.playwright]
 command = "npx"
 args = ["-y", "@playwright/mcp@0.0.86", "--isolated", "--headless", "--allowed-origins", "http://127.0.0.1:8080;http://localhost:8080", "--output-dir", "test-results/mcp"]
+
+[mcp_servers.laravel-boost]
+# PHP runs only inside the dev container (AGENTS.md §9); needs `docker compose up -d --wait`.
+command = "docker"
+args = ["compose", "exec", "-T", "app", "php", "artisan", "boost:mcp"]

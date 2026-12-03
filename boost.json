@@ -1,0 +1,12 @@
+{
+    "cloud": false,
+    "mcp": true,
+    "nightwatch": false,
+    "sail": false,
+    "skills": [
+        "infer-conventions",
+        "ai-sdk-development",
+        "laravel-best-practices",
+        "testing-best-practices"
+    ]
+}

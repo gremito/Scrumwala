@@ -4,6 +4,15 @@ Shared rules for all coding agents (Claude Code via `CLAUDE.md`, Codex, OpenCode
 for agent behaviour; agent-specific files only add tool-specific settings. Keep it short: details live in the linked
 docs — **open a linked doc only when the "Read when" condition applies**.
 
+## 0. Language / 言語
+
+- **ユーザーとのやり取りはすべて日本語で行う**（チャット応答、質問、進捗報告、§18 の最終報告、レビュー結果、PR 説明文）。
+  ユーザーが英語で書いた場合や英語を明示的に求めた場合も、指示がない限り日本語で返す。
+- Always communicate with the user in **Japanese**, regardless of the language of this file or of tool output.
+- 英語のまま維持するもの: コード（識別子・コメント）、ログ出力、コマンド、ファイル/ブランチ名、Conventional Commits の
+  type/scope（`fix(issues): …`）。コミットメッセージ本文と既存の英語ドキュメントは、ユーザーの指示がない限り既存の言語に合わせる。
+- 新規の `specs/`・`docs/` 文書は日本語で書いてよい（既存文書を翻訳する場合は別タスクとして扱う）。
+
 ## 1. Project
 
 Scrumwala: a self-hosted Scrum/Agile board — projects, sprints (with a per-project `Backlog` sprint), issues with
@@ -20,6 +29,7 @@ quality and security bars apply even though the code is legacy.
 | Framework | Laravel **13** (13.45), `laravel/ui` auth traits, in-repo `Form::` helper | upgraded from 5.1 by ADR 0002 |
 | DB | MySQL-compatible (dev: MariaDB 13.1; tests: `scrumwala_test`) | `config/database.php` default `mysql`, server `sql_mode` kept |
 | Frontend | Blade + Bootstrap 5.3 + jQuery 4.1/jQuery UI 1.14 (cdnjs + SRI) | see `DESIGN.md`; no JS build step |
+| AI | `laravel/ai` 1.5 (app SDK, agents in `app/Ai/Agents/`, keys via `*_API_KEY` env), `laravel/boost` 2.11 (dev-only MCP + skills) | spec 002; tests must use `Agent::fake()` — never call a real provider |
 | Tests | PHPUnit 13 (`tests/Unit`, `tests/Feature`), Playwright 1.65 + axe (`e2e/`) | |
 | Packages | Composer (`composer.lock` — **no ad-hoc `composer update`**; majors via spec + ADR), npm only in `e2e/` | |
 | Infra | Docker Compose (`compose.yaml`, `docker/php/Dockerfile` — dev/CI only); GitHub Actions; no hosting defined | |
@@ -85,6 +95,9 @@ One owner per phase; load a skill only when entering that phase. Full table and 
 - CI/CD, security, release, upgrades, ADRs: `ci-cd-and-automation`, `security-and-hardening`, `shipping-and-launch`,
   `deprecation-and-migration`, `documentation-and-adrs`.
 - Exploratory QA: Playwright MCP (`http://127.0.0.1:8080` only). Review: a *different* session/agent.
+- Laravel/AI SDK context: `laravel-boost` MCP (runs in the container; `search-docs` queries Laravel's hosted docs API —
+  send no project data) and Boost skills `ai-sdk-development`, `laravel-best-practices`, `testing-best-practices`.
+  Project rules here win over Boost skill advice.
 
 ## 9. Commands (all verified 2026-12-03)
 

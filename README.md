@@ -52,6 +52,11 @@ $ scripts/verify.sh              # lint + tests + secret scan (same as CI)
 Upgrading an existing checkout from the Laravel 5.1 version: the encryption key format changed, so run
 `docker compose run --rm -T app php artisan key:generate` once (everyone has to log in again).
 
+AI features (`laravel/ai`): set the key of the provider you use (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY` or
+`GEMINI_API_KEY`) and optionally `AI_DEFAULT_PROVIDER` in your local `.env` (see `.env.example`). Tests never need a
+key — they use `Agent::fake()`. Coding agents get the Laravel Boost MCP server from `.mcp.json`; it runs inside the
+`app` container, so start Docker first.
+
 Contributor and AI-agent rules: [AGENTS.md](AGENTS.md) · UI rules: [DESIGN.md](DESIGN.md) ·
 environment details: [docs/ai/environment.md](docs/ai/environment.md).
 

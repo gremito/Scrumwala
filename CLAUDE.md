@@ -2,6 +2,8 @@
 
 ## Claude Code specifics
 
+- 言語: AGENTS.md §0 に従い、ユーザーへの応答・質問・報告はすべて**日本語**で行う（Respond to the user in Japanese）。
+
 - Settings: `.claude/settings.json` (shared). Personal overrides go in `.claude/settings.local.json` (git-ignored) —
   never loosen the shared deny rules or remove the guard hook there.
 - The PreToolUse hook `.claude/hooks/guard.sh` may deny or ask. A denial is a rule, not an obstacle: don't
