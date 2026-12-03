@@ -104,8 +104,8 @@ phpstan/larastan is a follow-up); `php -l` + review apply. Never run PHP/artisan
 ## 10. Testing & QA
 
 Write the failing test first for every behaviour change/bug. Cover happy path, validation errors, boundaries,
-authorization. Never delete, skip or loosen a test to get green — ask the human. Known pre-existing failure:
-`tests/ExampleTest.php` (T8) — it keeps `scripts/verify.sh` and the CI `test` job red until the owner decides. AI exploratory QA is evidence, not a passing test. Policy & evidence rules:
+authorization. Never delete, skip or loosen a test to get green — ask the human. The suite is fully green (T8
+resolved 2026-12-03 with owner approval). AI exploratory QA is evidence, not a passing test. Policy & evidence rules:
 `docs/qa/testing-policy.md` (**Read when** writing tests or doing QA). Done criteria: `docs/qa/definition-of-done.md`.
 
 ## 11. Security

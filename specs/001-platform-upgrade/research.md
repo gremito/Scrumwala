@@ -73,7 +73,7 @@ All versions checked on 2026-12-03 against Packagist, Docker Hub and the npm reg
 
 - PHPUnit 13 + Laravel testing helpers; `RefreshDatabase` against a dedicated **MariaDB** database `scrumwala_test`
   (created by `docker/db/init/01-test-db.sql`), not SQLite, so tests run on the same engine as the app.
-- `ExampleTest` (T8) keeps its assertion (200 on `/`) and therefore keeps failing until the owner decides.
+- `ExampleTest` (T8): kept unchanged during the port; afterwards the owner approved changing it to assert the login redirect.
 - Playwright 1.65.2 / axe 4.14.1 are already latest; the existing smoke suite is the browser-level check.
 
 ## R8. Front-end

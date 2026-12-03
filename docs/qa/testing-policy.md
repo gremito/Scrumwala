@@ -7,7 +7,7 @@ Read when: writing/changing tests, doing QA, or judging whether something is "do
 | Layer | Tool | Location | Runs | Status |
 |---|---|---|---|---|
 | Unit | PHPUnit 13 | `tests/Unit/` | `php artisan test`, `scripts/verify.sh`, CI `test` | `FormBuilderTest` (form helper markup/escaping) |
-| HTTP + DB (feature) | PHPUnit 13 + Laravel testing, `RefreshDatabase` on MariaDB database `scrumwala_test` | `tests/Feature/` (helpers: `BuildsBoards` trait, `database/factories/`) | same | auth, guard, projects, issues, issue ordering (linked list), sprints, deadline reminder; `ExampleTest` fails pre-existing (T8) |
+| HTTP + DB (feature) | PHPUnit 13 + Laravel testing, `RefreshDatabase` on MariaDB database `scrumwala_test` | `tests/Feature/` (helpers: `BuildsBoards` trait, `database/factories/`) | same | auth, guard, projects, issues, issue ordering (linked list), sprints, deadline reminder; `ExampleTest` now asserts the login redirect (T8 resolved) |
 | E2E smoke (desktop + mobile viewport) | Playwright 1.65.2 | `e2e/tests/` | `scripts/verify.sh --e2e`, CI `e2e` | 5 scenarios × 2 projects (incl. CSRF 419, plan drag & drop + no JS errors) |
 | Accessibility | axe-core 4.14 via `@axe-core/playwright` | `e2e/tests/smoke.spec.ts` | with E2E | gate on *new* critical violations; no known exceptions (T9 fixed) |
 | Secrets / SAST / deps | gitleaks, semgrep, composer audit, trivy | CI `secrets`, `sast`, `dependency-audit`, nightly | CI | see security-policy.md |
@@ -22,7 +22,7 @@ Read when: writing/changing tests, doing QA, or judging whether something is "do
    boundaries; empty sprint; first/last issue in the linked list) and **authorization** (guest redirect, and once T3 is
    fixed, other-user access → 403/404).
 3. Never delete, skip (`markTestSkipped`), or loosen an existing assertion to get green. If a test is wrong, say why
-   and get human approval (the guard hook asks). Pre-existing failing test: `tests/ExampleTest.php` (T8) — awaiting decision.
+   and get human approval (the guard hook asks). `tests/ExampleTest.php` (T8) was changed to assert the real behaviour (redirect to login) with owner approval.
 4. Regression: every fixed bug gets a test named after the behaviour, not the ticket.
 5. Test data: create it inside the test (model factories in `database/factories`, or the real endpoints). Never depend on
    data left by another test; E2E uses unique per-run names. No production data in tests or fixtures.

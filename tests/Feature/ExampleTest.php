@@ -5,21 +5,19 @@ namespace Tests\Feature;
 use Tests\TestCase;
 
 /**
- * Pre-existing failure (tech debt T8): `/` redirects to the login page, so this assertion fails.
- * Kept unchanged on purpose — the owner decides whether to fix or replace it (AGENTS.md §10).
+ * T8: this test used to assert 200 on `/`, but `/` has always redirected guests to the login page.
+ * Assertion changed to the real behaviour with the owner's approval (2026-12-03).
  */
 class ExampleTest extends TestCase {
 
 	/**
-	 * A basic functional test example.
+	 * The home URL sends visitors to the login page.
 	 *
 	 * @return void
 	 */
 	public function testBasicExample()
 	{
-		$response = $this->call('GET', '/');
-
-		$this->assertEquals(200, $response->getStatusCode());
+		$this->get('/')->assertRedirect('/auth/login');
 	}
 
 }

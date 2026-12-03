@@ -50,7 +50,7 @@ in the same PR.
   (`php artisan key:generate`); password-reset links issued before the upgrade stop working; small visual differences
   from Bootstrap 5.
 - Kept pre-existing issues (follow-ups): `GET auth/logout` (logout CSRF), `/home` redirect for signed-in guests-only
-  pages and after password reset, no ownership scoping (T3), `ExampleTest` (T8), unused legacy Sass/Less trees (T6
+  pages and after password reset, no ownership scoping (T3), unused legacy Sass/Less trees (T6
   remainder). Found while writing characterization tests (recorded as T11–T13 in architecture-rules.md, not fixed here
   because they change behaviour): same-second issue creation corrupts the linked list; plan/board views ignore the
   saved order; issues list Type/Status cells swapped; stored XSS via `{!! !!}` in the issue/project edit headings;

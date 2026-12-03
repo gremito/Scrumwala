@@ -50,6 +50,7 @@ rewrite · branch protection, CI gates, `.claude/`/`.codex/` permission changes 
 
 | Risk | Mitigation / exit |
 |---|---|
+| `.env.example` is readable/editable by agents (deny rule narrowed to real env files, owner decision 2026-12-03); it must never contain secrets | placeholders only; gitleaks scans it |
 | Hard-coded values in **history** only: old `config/app.php` APP_KEY fallback, old `config/services.php` mandrill secret (gitleaks baseline) | removed from the code by ADR 0002 (no fallback key, AES-256-CBC); treat the old values as compromised and never reuse them |
 | `GET auth/logout` (logout via a plain link, CSRF-able) | kept to preserve the 5.1 URL contract (ADR 0002); low impact; follow-up: POST logout form |
 | No per-user ownership scoping (T3): any signed-in user can read/modify any project/issue | single-user/small-team use only; Critical-track fix before multi-tenant use |

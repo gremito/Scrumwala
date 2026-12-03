@@ -54,7 +54,7 @@ Domain: Project 1—n Sprint 1—n Issue. Each project has a `backlog` sprint (m
 | ~~T5~~ | ~~CDN JS without SRI~~ — **resolved** (pinned + SRI) | — |
 | T6 | Legacy gulp/elixir files and unused Bootstrap 3 Sass/Less trees still in the repo (no longer used; `app.css` hand-maintained) | Low |
 | T7 | `config/database.php` default connection hard-coded to `mysql`; tests therefore need a DB for anything beyond routing | Low |
-| T8 | `tests/ExampleTest.php` asserts 200 on `/` but the route redirects (pre-existing failure) | Low |
+| ~~T8~~ | ~~`ExampleTest` asserted 200 on `/`~~ — **resolved** (asserts the login redirect, owner-approved 2026-12-03) | — |
 | ~~T9~~ | ~~Login inputs without programmatic label~~ — **resolved** (auth forms use `for`/`id`) | — |
 | T11 | Issue order: two issues added to one sprint in the same second both link to the same predecessor; the plan/board views list issues in DB order, not by the saved links | Medium |
 | T12 | Pre-existing UI bugs: issues list Type/Status cells swapped; `/home` redirect target and password-reset target have no route; stored XSS in `issues/edit`, `projects/edit` headings (`{!! !!}`) | Medium |

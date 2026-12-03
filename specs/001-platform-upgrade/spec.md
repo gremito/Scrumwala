@@ -152,6 +152,6 @@ reports no known vulnerabilities; front-end libraries load with integrity checks
 "Latest" means latest stable release (no RC/beta) as of 2026-12-03, including the dev database image.
 - Characterization tests for current behaviour are written against the code as it is (the old platform cannot run the
   new test framework); the existing code paths are ported unchanged in logic, so tests encode today's behaviour.
-- Pre-existing failing test `tests/ExampleTest.php` (T8) keeps its assertion; its fate is the owner's decision.
+- Pre-existing failing test `tests/ExampleTest.php` (T8): owner decided (2026-12-03) to assert the login redirect.
 - Ownership/tenant scoping (T3) is out of scope.
 - The front-end toolkit major upgrade is limited to class/markup migration needed to keep the same look; no redesign.

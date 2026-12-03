@@ -13,7 +13,7 @@ Read when: changing CI, preparing a release, or anything about environments/moni
 
 | Job | Blocking | What |
 |---|---|---|
-| `test` | yes | composer validate, PHP 8.6 `php -l`, PHPUnit 13 on MariaDB (JUnit artifact), guard-hook tests — **red until T8 (`ExampleTest`) is resolved** |
+| `test` | yes | composer validate, PHP 8.6 `php -l`, PHPUnit 13 on MariaDB (JUnit artifact), guard-hook tests |
 | `e2e` | yes | Playwright smoke desktop+mobile + axe (new critical a11y); independent of `test` |
 | `secrets` | yes | gitleaks full history, new leaks vs `.gitleaks-baseline.json` |
 | `sast` | yes on PRs (new findings vs base), report on push | semgrep `p/php` |
