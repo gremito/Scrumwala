@@ -57,6 +57,7 @@ AI features (`laravel/ai`): set the key of the provider you use (`OPENAI_API_KEY
 key — they use `Agent::fake()`. Coding agents get the Laravel Boost MCP server from `.mcp.json`; it runs inside the
 `app` container, so start Docker first.
 
+User guide (Japanese, with screenshots): [docs/wiki](docs/wiki/README.md) ·
 Contributor and AI-agent rules: [AGENTS.md](AGENTS.md) · UI rules: [DESIGN.md](DESIGN.md) ·
 environment details: [docs/ai/environment.md](docs/ai/environment.md).
 
