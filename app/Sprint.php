@@ -1,9 +1,12 @@
 <?php namespace App;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Sprint extends Model {
+
+	use HasFactory;
 
 	/**
 	 * The attributes that are mass assignable.
@@ -22,14 +25,9 @@ class Sprint extends Model {
 
 	public $timestamps = true;
 
-	protected $dates = ['from_date', 'to_date'];
-
 	public function setFromDateAttribute($date) {
 		if ($date) {
-			$this->attributes['from_date'] = Carbon::createFromFormat('Y-m-d', $date);
-			$this->attributes['from_date']->hour = '01';
-			$this->attributes['from_date']->minute = '01';
-			$this->attributes['from_date']->second = '01';
+			$this->attributes['from_date'] = Carbon::createFromFormat('Y-m-d', $date)->setTime(1, 1, 1);
 		} else {
 			$this->attributes['from_date'] = null;
 		}
@@ -50,10 +48,7 @@ class Sprint extends Model {
 
 	public function setToDateAttribute($date) {
 		if ($date) {
-			$this->attributes['to_date'] = Carbon::createFromFormat('Y-m-d', $date);
-			$this->attributes['to_date']->hour = '23';
-			$this->attributes['to_date']->minute = '55';
-			$this->attributes['to_date']->second = '55';
+			$this->attributes['to_date'] = Carbon::createFromFormat('Y-m-d', $date)->setTime(23, 55, 55);
 		} else {
 			$this->attributes['to_date'] = null;
 		}
@@ -142,6 +137,13 @@ class Sprint extends Model {
 	 */
 	public function getNextIssueBySortOrder($issueId) {
 		return $this->issues()->where('sort_prev', '=', $issueId)->first();
+	}
+
+	/**
+	 * Factory lives in database/factories (models are not under App\Models).
+	 */
+	protected static function newFactory() {
+		return \Database\Factories\SprintFactory::new();
 	}
 
 }

@@ -17,10 +17,14 @@ Categories: **Core** (always) · **Recommended** (adopted for this project) · *
 | [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp) | `@playwright/mcp@0.0.86` | Apache-2.0 | Recommended | AI exploratory browser QA | `.mcp.json`, `.codex/config.toml` | Claude, Codex | change pin in both files; `--isolated`, localhost-only origins |
 | [Playwright](https://github.com/microsoft/playwright) `@playwright/test` | 1.65.2 | Apache-2.0 | Recommended | E2E smoke | `e2e/` (lockfile) | CI/humans | `npm i -D -E @playwright/test@x` in `e2e/` |
 | [axe-core](https://github.com/dequelabs/axe-core) `@axe-core/playwright` | 4.14.1 | MPL-2.0 (unmodified use, OK) | Recommended | a11y checks | `e2e/` | CI | as above |
-| PHPUnit | 4.7.3 (composer.lock) | BSD-3-Clause | Core | unit/HTTP tests | `vendor/` | all | with framework upgrade |
+| PHPUnit | 13.4.8 (composer.lock) | BSD-3-Clause | Core | unit/feature tests | `vendor/` | all | Renovate (major needs approval) |
+| laravel/framework | 13.45.0 (composer.lock) | MIT | Core | application framework | `composer.json` | all | Renovate; majors = Critical track (ADR 0002) |
+| laravel/ui | 4.6.3 | MIT | Core | auth controller traits (login/register/reset) | `app/Http/Controllers/Auth/` | — | Renovate |
+| laravel/tinker, laravel/pint, mockery, nunomaduro/collision, fakerphp/faker | 3.2.0 / 1.32.3 / 1.6.15 / 8.9.6 / 1.24.1 | MIT | Core (tinker) / dev | REPL, formatter (not enforced yet), test helpers | `composer.json` | — | Renovate |
+| Bootstrap · jQuery · jQuery UI (CDN) | 5.3.9 · 4.1.0 · 1.14.2 (cdnjs, SRI) | MIT | Core | UI | `resources/views/app.blade.php` | — | manual: bump version + recompute SRI (`openssl dgst -sha512 -binary \| base64`) |
 | [Docker Compose](https://github.com/docker/compose) | v2+ (local 29.10.1 engine) | Apache-2.0 | Core | dev/test runtime | `compose.yaml`, `docker/php/Dockerfile` | all | image digests pinned |
-| php:7.0-apache image | digest `1d34b2e4…` | PHP/Debian | Core | legacy runtime (dev/CI only) | `docker/php/Dockerfile` | — | Renovate digest PRs |
-| mariadb | 10.11 @ `aed943ea…` | GPL-2.0 (server, used as a service) | Core | dev/test DB | `compose.yaml` | — | Renovate digest PRs |
+| php:8.6.0-apache image | digest `17e914da…` (+ mbstring, pdo_mysql, zip; Composer 2.11.3) | PHP/Debian | Core | runtime (dev/CI only) | `docker/php/Dockerfile` | — | Renovate (minor/major need approval) |
+| mariadb | 13.1.2 (latest stable) @ `396c449c…` | GPL-2.0 (server, used as a service) | Core | dev/test DB (+ `scrumwala_test`) | `compose.yaml`, `docker/db/init/` | — | Renovate (minor/major need approval) |
 | [gitleaks](https://github.com/gitleaks/gitleaks) | v8.30.1 image @ `c00b6bd0…` | MIT | Core | secret scan (baseline) | `scripts/verify.sh`, CI | — | bump tag+digest |
 | [semgrep](https://github.com/semgrep/semgrep) CE | 1.188.0 image @ `6b9720fe…`, rules `p/php` | LGPL-2.1 (engine); registry rules: Semgrep Rules License v1.0 (internal use OK; not OSI) | Recommended | SAST | CI | — | bump tag+digest; `--metrics off` |
 | [actionlint](https://github.com/rhysd/actionlint) | 1.7.12 image @ `b1934ee5…` | MIT | Core | workflow lint | CI | — | bump |
@@ -34,14 +38,14 @@ Categories: **Core** (always) · **Recommended** (adopted for this project) · *
 | Tool | Why optional | How (user-level, needs your decision) |
 |---|---|---|
 | Superpowers for Codex | Codex parity for TDD/debugging skills | Codex CLI `/plugins` → Superpowers |
-| [Context7](https://github.com/upstash/context7) 4.9.3 (MIT) | up-to-date library docs; hosted service, API key recommended, sends queries externally; little value for Laravel 5.1 | `claude mcp add --scope user context7 …` |
+| [Context7](https://github.com/upstash/context7) 4.9.3 (MIT) | up-to-date library docs; hosted service, API key recommended, sends queries externally | `claude mcp add --scope user context7 …` |
 | [GitHub MCP](https://github.com/github/github-mcp-server) v2.3.0 (MIT) | `gh` CLI already covers PR/issue work with less privilege | if used: `--read-only`, fine-grained PAT |
 
 ## Deferred (trigger to revisit)
 
 | Tool | Version checked | License | Reason | Trigger |
 |---|---|---|---|---|
-| [Laravel Boost](https://github.com/laravel/boost) | v2.11.1 | MIT | requires PHP ^8.2 + Laravel ^12.41.1 | after upgrade ADR completes |
+| [Laravel Boost](https://github.com/laravel/boost) | v2.11.1 | MIT | requirements (PHP ^8.2, Laravel ^12.41.1\|^13) are met since ADR 0002; adding it is a separate Standard-track change | owner asks for it (next step) |
 | [garrytan/gstack](https://github.com/garrytan/gstack) | v1.106.5.0 | MIT | documented install is user-global (`~/.claude/skills`), needs Bun, adds 3 hooks to `~/.claude/settings.json`, second-model reviews send code out by default; overlaps Spec Kit/Superpowers/built-in review | team adopts it for product/QA rituals — install with `--no-destructive-guard` etc. after review |
 | [affaan-m/ECC](https://github.com/affaan-m/ECC) (ex everything-claude-code) | v2.2.3 | MIT | 72 agents/328 skills; our need (guard hook, rules) met with ~60 lines | need for memory/continuous-learning → `npx ecc-universal@2.2.3 setup --profile minimal --claude-scope project` |
 | [oraios/serena](https://github.com/oraios/serena) | v2.1.0 | GPL-3.0-or-later (app) + MIT (SolidLSP) | ~40 PHP files — grep/LSP-free reading is enough; GPL use as a local tool is fine but needs your approval | code base grows / after upgrade |

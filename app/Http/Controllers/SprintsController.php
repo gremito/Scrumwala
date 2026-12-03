@@ -1,23 +1,15 @@
 <?php namespace App\Http\Controllers;
 
-use App\Http\Requests;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Http\Requests\SprintRequest;
 use Illuminate\Support\Facades\Redirect;
 use App\Sprint;
 use App\Project;
 use App\SprintStatus;
-use DB;
-use Session;
-use Log;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Session;
 
 class SprintsController extends Controller {
-
-    public function __construct()
-    {
-        $this->middleware('auth');
-    }
 
     /**
      * Add a sprint from the Project - Plan page

@@ -1,9 +1,12 @@
 <?php namespace App;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Issue extends Model {
+
+	use HasFactory;
 
 	/**
 	 * The attributes that are mass assignable.
@@ -24,14 +27,9 @@ class Issue extends Model {
 		'sort_next',
 	];
 
-	protected $dates = ['deadline'];
-
 	public function setDeadlineAttribute($date) {
 		try {
-			$this->attributes['deadline'] = Carbon::createFromFormat('Y-m-d', $date);
-			$this->attributes['deadline']->hour = '23';
-			$this->attributes['deadline']->minute = '55';
-			$this->attributes['deadline']->second = '55';
+			$this->attributes['deadline'] = Carbon::createFromFormat('Y-m-d', $date)->setTime(23, 55, 55);
 		} catch (\Exception $e) {
 			$this->attributes['deadline'] = NULL;
 		}
@@ -77,6 +75,13 @@ class Issue extends Model {
 	 */
 	public function issueStatus() {
 		return $this->belongsTo('App\Issue');
+	}
+
+	/**
+	 * Factory lives in database/factories (models are not under App\Models).
+	 */
+	protected static function newFactory() {
+		return \Database\Factories\IssueFactory::new();
 	}
 
 }

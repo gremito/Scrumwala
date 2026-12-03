@@ -8,7 +8,7 @@
             <span class="date date-created-at">Created on: {{Carbon\Carbon::createFromFormat('Y-m-d H:i:s',$project->created_at)->format('F d, Y')}}</span>
         </h5>
         @if($project->deadline)
-            <span class="card-stat-icon glyphicon glyphicon-time" aria-hidden="true"></span>
+            <img class="card-stat-icon" width="18" height="18" alt="" src="{{asset('css/icons/ic_schedule_black_36dp.png')}}"/>
             <span class="deadline">Deadline: {{Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $project->deadline)->diffForHumans()}}</span>
         @endif
     </div>

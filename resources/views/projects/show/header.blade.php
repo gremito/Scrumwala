@@ -3,7 +3,7 @@
 <div class="row container-fluid">
     <div class="col-md-4">
         <h5 class="group-heading">Navigate</h5>
-        <a href="/projects/{{$project->id}}/plan"  class="btn btn-default">
+        <a href="/projects/{{$project->id}}/plan"  class="btn btn-outline-secondary">
             <img width="18" height="18" alt="navigate to plan mode"
                  src="{{asset('css/icons/ic_arrow_back_grey600_36dp.png')}}" />
             Plan

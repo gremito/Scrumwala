@@ -3,12 +3,12 @@
 @section('content')
 <div class="container-fluid">
 	<div class="row">
-		<div class="col-md-8 col-md-offset-2">
-			<div class="panel panel-default">
-				<div class="panel-heading text-center">
+		<div class="col-md-8 offset-md-2">
+			<div class="card">
+				<div class="card-header text-center">
 					<h3>Login to {{env('APP_NAME')}}</h3>
 				</div>
-				<div class="panel-body">
+				<div class="card-body">
 					@if (count($errors) > 0)
 						<div class="alert alert-danger">
 							<strong>Whoops!</strong> There were some problems with your input.<br><br>
@@ -20,35 +20,34 @@
 						</div>
 					@endif
 
-					<form class="form-horizontal" role="form" method="POST" action="{{ url('/auth/login') }}">
+					<form role="form" method="POST" action="{{ url('/auth/login') }}">
 						<input type="hidden" name="_token" value="{{ csrf_token() }}">
 
-						<div class="form-group">
-							<label class="col-md-4 control-label">E-Mail Address</label>
+						<div class="row mb-3">
+							<label for="email" class="col-md-4 col-form-label text-md-end">E-Mail Address</label>
 							<div class="col-md-6">
-								<input type="email" class="form-control" name="email" value="{{ old('email') }}">
+								<input type="email" class="form-control" name="email" id="email" value="{{ old('email') }}">
 							</div>
 						</div>
 
-						<div class="form-group">
-							<label class="col-md-4 control-label">Password</label>
+						<div class="row mb-3">
+							<label for="password" class="col-md-4 col-form-label text-md-end">Password</label>
 							<div class="col-md-6">
-								<input type="password" class="form-control" name="password">
+								<input type="password" class="form-control" name="password" id="password">
 							</div>
 						</div>
 
-						<div class="form-group">
-							<div class="col-md-6 col-md-offset-4">
-								<div class="checkbox">
-									<label>
-										<input type="checkbox" name="remember"> Remember Me
-									</label>
+						<div class="row mb-3">
+							<div class="col-md-6 offset-md-4">
+								<div class="form-check">
+									<input class="form-check-input" type="checkbox" name="remember" id="remember">
+									<label class="form-check-label" for="remember">Remember Me</label>
 								</div>
 							</div>
 						</div>
 
-						<div class="form-group">
-							<div class="col-md-6 col-md-offset-4">
+						<div class="row mb-3">
+							<div class="col-md-6 offset-md-4">
 								<button type="submit" class="btn btn-primary">Login</button>
 
 								<a class="btn btn-link" href="{{ url('/password/email') }}">Forgot Your Password?</a>

@@ -38,14 +38,19 @@ $ php artisan migrate
 ```
 
 ### Development (Docker — recommended)
-Laravel 5.1 needs PHP 7.0 with ext-mcrypt, so development and tests run in Docker:
+Scrumwala runs on PHP 8.6 + Laravel 13 (ADR 0002). Development and tests run in Docker so everyone uses the same
+runtime and MariaDB:
 
 ```
 $ scripts/setup-ai.sh            # .env, image, composer install, app key, agent tooling (idempotent)
 $ docker compose up -d --wait    # http://127.0.0.1:8080
 $ docker compose exec -T app php artisan migrate --force
+$ docker compose run --rm -T app php artisan test   # PHPUnit 13 (scrumwala_test database)
 $ scripts/verify.sh              # lint + tests + secret scan (same as CI)
 ```
+
+Upgrading an existing checkout from the Laravel 5.1 version: the encryption key format changed, so run
+`docker compose run --rm -T app php artisan key:generate` once (everyone has to log in again).
 
 Contributor and AI-agent rules: [AGENTS.md](AGENTS.md) · UI rules: [DESIGN.md](DESIGN.md) ·
 environment details: [docs/ai/environment.md](docs/ai/environment.md).

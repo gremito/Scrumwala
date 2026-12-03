@@ -9,16 +9,23 @@
   "vulnerabilityAlerts": { "enabled": true, "labels": ["security"] },
   "packageRules": [
     {
-      "description": "Framework stays on Laravel 5.1 / PHP 7.0 until the upgrade ADR; no automated composer or base-image bumps",
+      "description": "Composer: patch/minor grouped weekly; majors (framework, PHPUnit) need a Critical-track spec + ADR (ADR 0002)",
       "matchManagers": ["composer"],
-      "enabled": false
+      "groupName": "composer non-major",
+      "matchUpdateTypes": ["minor", "patch"]
     },
     {
-      "description": "Dev image base must remain PHP 7.0 (mcrypt); only digest refreshes",
-      "matchManagers": ["dockerfile"],
-      "matchPackageNames": ["php"],
-      "matchUpdateTypes": ["major", "minor", "patch"],
-      "enabled": false
+      "description": "Composer majors are opened only after approval on the dependency dashboard (planned upgrade)",
+      "matchManagers": ["composer"],
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "PHP / MariaDB image minor+major bumps change the runtime: approve from the dependency dashboard",
+      "matchManagers": ["dockerfile", "docker-compose"],
+      "matchPackageNames": ["php", "mariadb"],
+      "matchUpdateTypes": ["major", "minor"],
+      "dependencyDashboardApproval": true
     },
     {
       "description": "Group CI tooling updates",

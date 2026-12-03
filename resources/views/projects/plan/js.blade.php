@@ -95,14 +95,14 @@
         });
 
         // When the close icon is clicked, close the parent section (for inline forms)
-        $(".close").on('click', function() {
+        $(".js-close-inline").on('click', function() {
             $(this).parent().parent().fadeOut();
         })
 
         // Archive an issue
         $('.archive-issue').on('click', function() {
             if (confirm('Are you sure?')) {
-                var issueId = $.trim($(this).parents('li').attr('data-id'));
+                var issueId = ($(this).parents('li').attr('data-id') || '').trim();
                 $.ajax({
                     type: "POST",
                     cache: false,
@@ -133,8 +133,8 @@
                 url: "/sprints/complete",
                 data: {
                     '_token': "{{ csrf_token() }}",
-                    'projectId':$.trim($(this).attr('data-project-id')),
-                    'sprintMachineName': $.trim($(this).attr('data-id'))
+                    'projectId':($(this).attr('data-project-id') || '').trim(),
+                    'sprintMachineName': ($(this).attr('data-id') || '').trim()
                 },
                 success: function(result) {
                     if(result.status === 1)

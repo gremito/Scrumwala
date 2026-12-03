@@ -1,4 +1,38 @@
-@import "_bootstrap";
+// Bootstrap 5.3.9 comes from the CDN (resources/views/app.blade.php); this file holds only Scrumwala's styles.
+// No build step exists: public/css/app.css is maintained by hand from this file (DESIGN.md).
+
+// Bootstrap 3 had .form-inline; Bootstrap 5 dropped it. Same look for the inline plan forms.
+.form-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  .form-group {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+    margin-bottom: 0;
+  }
+  .form-control {
+    display: inline-block;
+    width: auto;
+  }
+}
+
+// Bootstrap 3 columns were position:relative; absolutely positioned card parts (.project-card-actions) rely on it.
+[class*="col-"] {
+  position: relative;
+}
+
+// Bootstrap 3 did not underline links (Bootstrap 5 does).
+a {
+  text-decoration: none;
+}
+
+// Bootstrap 3 .form-group spacing (Bootstrap 5 uses .mb-3 utilities).
+.form-group {
+  margin-bottom: 1rem;
+}
 
 body, label, .checkbox label {
   font-weight: 300;

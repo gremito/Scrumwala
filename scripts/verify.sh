@@ -3,9 +3,9 @@
 # Not run here (CI only): semgrep, actionlint. Untracked new files are not secret-scanned until `git add`.
 # Linux hosts: containers run as root, so files they create (vendor/, test-results/) are root-owned.
 # Usage: scripts/verify.sh [--e2e] [--security]
-#   default   : composer validate, PHP 7.0 lint, PHPUnit, gitleaks (history + uncommitted), hook tests
+#   default   : composer validate, PHP 8.6 lint, PHPUnit 13 (MariaDB scrumwala_test), gitleaks (history + uncommitted), hook tests
 #   --e2e     : + Playwright E2E/a11y smoke (needs `docker compose up -d --wait` + migrations)
-#   --security: + composer audit (informational; known advisories until the framework upgrade)
+#   --security: + composer audit (informational)
 # Requires: docker (compose v2+), jq. Exit code != 0 when any blocking check fails.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -27,8 +27,8 @@ info() { local name="$1"; shift; echo "::: $name (informational)"; "$@" && resul
 [[ -d vendor ]] || docker compose run --rm -T app composer install --no-interaction --no-scripts --prefer-dist -q
 
 run "composer validate"  docker compose run --rm -T app composer validate --no-check-lock --no-check-publish -q
-run "php -l (PHP 7.0)"   docker compose run --rm -T app sh -c \
-  'find app config database tests resources/lang -name "*.php" -print0 | xargs -0 -n1 php -l >/dev/null'
+run "php -l (PHP 8.6)"   docker compose run --rm -T app sh -c \
+  'find app bootstrap config database routes tests resources/lang -name "*.php" -not -path "bootstrap/cache/*" -print0 | xargs -0 -n1 php -l >/dev/null'
 run "phpunit"            docker compose run --rm -T app vendor/bin/phpunit --log-junit test-results/phpunit-junit.xml
 run "gitleaks (history, new leaks)" docker run --rm -v "$PWD":/repo -w /repo "$GITLEAKS_IMAGE" \
   git --redact --no-banner --baseline-path .gitleaks-baseline.json .

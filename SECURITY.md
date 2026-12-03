@@ -3,6 +3,6 @@
 Please report vulnerabilities privately via GitHub **Security → Report a vulnerability** on this repository
 (do not open a public issue). Expect an acknowledgement within 7 days.
 
-Supported version: `master` only. Note: this application runs on Laravel 5.1 / PHP 7.0, which no longer receive
-upstream security fixes — see `docs/security/security-policy.md` (Known accepted risks) before deploying it anywhere
-reachable from the internet.
+Supported version: `master` only. The application runs on supported releases (PHP 8.6, Laravel 13 — ADR 0002).
+Read `docs/security/security-policy.md` (Known accepted risks — e.g. no per-user ownership scoping) before deploying it
+anywhere reachable from the internet.

@@ -37,7 +37,7 @@ class ProjectRequest extends Request
 
             case 'PATCH':
             {
-                $project = $this->projects;
+                $project = $this->route('project');
                 return [
                     'name' => 'required|min:3|max:100|unique:projects,name,'.$project->id.',id',
                     'slug' => 'required|alpha_dash|min:4|max:50|unique:projects,slug,'.$project->id.',id',

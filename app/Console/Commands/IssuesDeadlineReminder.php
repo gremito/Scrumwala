@@ -2,8 +2,8 @@
 
 use Illuminate\Console\Command;
 use Carbon\Carbon;
-use DB;
-use Mail;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use App\IssueStatus;
 class IssuesDeadlineReminder extends Command {
 
@@ -38,7 +38,8 @@ class IssuesDeadlineReminder extends Command {
             ->where('deadline', '<', $tomorrowTimestamp)
             ->where('status_id', '!=', IssueStatus::getIdByMachineName('complete'))
             ->where('status_id', '!=', IssueStatus::getIdByMachineName('archive'))
-            ->get();
+            // array like 5.1's get(): an empty result must stay falsy so no mail is sent
+            ->get()->all();
          
          if($issuesWithDeadlineWithinADay)
          {

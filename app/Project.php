@@ -2,9 +2,12 @@
 
 use App\IssueStatus;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Project extends Model {
+
+	use HasFactory;
 
 	/**
 	 * The attributes that are mass assignable.
@@ -19,14 +22,9 @@ class Project extends Model {
 		'user_id', // need this for Faker
 	];
 
-	protected $dates = ['deadline'];
-
 	public function setDeadlineAttribute($date) {
 		if ($date) {
-			$this->attributes['deadline'] = Carbon::createFromFormat('Y-m-d', $date);
-			$this->attributes['deadline']->hour = '23';
-			$this->attributes['deadline']->minute = '55';
-			$this->attributes['deadline']->second = '55';
+			$this->attributes['deadline'] = Carbon::createFromFormat('Y-m-d', $date)->setTime(23, 55, 55);
 		} else {
 			$this->attributes['deadline'] = null;
 		}
@@ -126,4 +124,12 @@ class Project extends Model {
 		return $this->sprints()->where('machine_name', '=', 'backlog')->get()->first();
 
 	}
+
+	/**
+	 * Factory lives in database/factories (models are not under App\Models).
+	 */
+	protected static function newFactory() {
+		return \Database\Factories\ProjectFactory::new();
+	}
+
 }

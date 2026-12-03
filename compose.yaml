@@ -2,7 +2,7 @@
 services:
   app:
     build: ./docker/php
-    image: scrumwala-dev:php7.0
+    image: scrumwala-dev:php8.6
     ports: ["127.0.0.1:8080:80"]
     volumes: [".:/var/www/html"]
     environment:
@@ -10,7 +10,7 @@ services:
     depends_on:
       db: { condition: service_healthy }
   db:
-    image: mariadb:10.11@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
+    image: mariadb:13.1.2@sha256:396c449ce655b679f6abca2ecbcf7c2dfe1df233b3f22d83f2db17d5fcd1006c
     environment:
       MARIADB_DATABASE: scrumwala
       MARIADB_USER: scrumwala
@@ -21,4 +21,5 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+    volumes: ["./docker/db/init:/docker-entrypoint-initdb.d:ro"]
     tmpfs: ["/var/lib/mysql"]

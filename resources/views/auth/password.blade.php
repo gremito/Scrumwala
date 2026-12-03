@@ -3,10 +3,10 @@
 @section('content')
 <div class="container-fluid">
 	<div class="row">
-		<div class="col-md-8 col-md-offset-2">
-			<div class="panel panel-default">
-				<div class="panel-heading">Reset Password</div>
-				<div class="panel-body">
+		<div class="col-md-8 offset-md-2">
+			<div class="card">
+				<div class="card-header">Reset Password</div>
+				<div class="card-body">
 					@if (session('status'))
 						<div class="alert alert-success">
 							{{ session('status') }}
@@ -24,18 +24,18 @@
 						</div>
 					@endif
 
-					<form class="form-horizontal" role="form" method="POST" action="{{ url('/password/email') }}">
+					<form role="form" method="POST" action="{{ url('/password/email') }}">
 						<input type="hidden" name="_token" value="{{ csrf_token() }}">
 
-						<div class="form-group">
-							<label class="col-md-4 control-label">E-Mail Address</label>
+						<div class="row mb-3">
+							<label for="email" class="col-md-4 col-form-label text-md-end">E-Mail Address</label>
 							<div class="col-md-6">
-								<input type="email" class="form-control" name="email" value="{{ old('email') }}">
+								<input type="email" class="form-control" name="email" id="email" value="{{ old('email') }}">
 							</div>
 						</div>
 
-						<div class="form-group">
-							<div class="col-md-6 col-md-offset-4">
+						<div class="row mb-3">
+							<div class="col-md-6 offset-md-4">
 								<button type="submit" class="btn btn-primary">
 									Send Password Reset Link
 								</button>

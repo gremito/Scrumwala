@@ -50,8 +50,8 @@ rewrite · branch protection, CI gates, `.claude/`/`.codex/` permission changes 
 
 | Risk | Mitigation / exit |
 |---|---|
-| EOL Laravel 5.1 / PHP 7.0; `composer audit` 66 advisories in 16 pkgs (incl. critical in laravel/framework, swiftmailer, league/flysystem, symfony/http-foundation) | not internet-facing until upgrade ADR; audit tracked nightly |
-| Hard-coded values in history: `config/app.php` APP_KEY fallback, `config/services.php` mandrill secret (gitleaks baseline) | treat as compromised: rotate if ever used, replace with `env()` without fallback (Critical, changes session encryption) |
-| Dev image installs Debian 9 packages **unauthenticated** (archive keys expired) | dev/CI only, image pinned by digest; never used for production |
-| `ext-mcrypt` cipher (`MCRYPT_RIJNDAEL_128`) | migrate to `AES-256-CBC` as part of upgrade (invalidates sessions) |
-| CDN JS without SRI, jQuery 2.1.3 | add SRI / self-host during UI work |
+| Hard-coded values in **history** only: old `config/app.php` APP_KEY fallback, old `config/services.php` mandrill secret (gitleaks baseline) | removed from the code by ADR 0002 (no fallback key, AES-256-CBC); treat the old values as compromised and never reuse them |
+| `GET auth/logout` (logout via a plain link, CSRF-able) | kept to preserve the 5.1 URL contract (ADR 0002); low impact; follow-up: POST logout form |
+| No per-user ownership scoping (T3): any signed-in user can read/modify any project/issue | single-user/small-team use only; Critical-track fix before multi-tenant use |
+| Stored XSS: `issues/edit` and `projects/edit` headings print the title/name with `{!! !!}` | pre-existing; follow-up fix (switch to `{{ }}`) — DESIGN.md rule 3 already forbids it |
+| CDN assets (Bootstrap, jQuery, jQuery UI from cdnjs; Roboto from Google Fonts) | pinned versions + SRI `integrity`; Google Fonts CSS cannot carry SRI (dynamic) |

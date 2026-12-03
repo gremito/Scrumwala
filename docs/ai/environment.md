@@ -17,7 +17,7 @@ skills-lock.json          agent-skills source/ref/commit/hash
 .specify/                 Spec Kit templates, scripts, constitution (.specify/memory/constitution.md)
 specs/                    created by /speckit-specify per feature
 .mcp.json / .codex/config.toml   Playwright MCP (same pin) · Codex sandbox settings
-compose.yaml, docker/php/ PHP 7.0 + MariaDB dev/test stack (also used by CI)
+compose.yaml, docker/    PHP 8.6 + MariaDB 13.1 dev/test stack, test DB init (also used by CI)
 e2e/                      Playwright + axe smoke tests (own package.json/lock)
 scripts/                  setup-ai, verify-ai, update-ai, uninstall-ai, verify, test-guard-hook, ai-pins.sh
 .github/                  CI (ci.yml, nightly.yml), PR template, CODEOWNERS

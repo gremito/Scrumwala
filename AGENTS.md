@@ -16,19 +16,19 @@ quality and security bars apply even though the code is legacy.
 
 | Layer | Version | Notes |
 |---|---|---|
-| PHP | **7.0** (Docker only) | host PHP 8.5 cannot run this app — run all PHP inside the container |
-| Framework | Laravel **5.1** (locked v5.1.1), `illuminate/html` forms | EOL; upgrade is a separate Critical project |
-| DB | MySQL-compatible (dev: MariaDB 10.11) | `config/database.php` default is hard-coded `mysql` |
-| Frontend | Blade + Bootstrap 3 + jQuery 2.1.3/jQuery UI (CDN) | see `DESIGN.md`; no JS build step (gulp/elixir is dead) |
-| Tests | PHPUnit 4.7, Playwright 1.65 + axe (`e2e/`) | |
-| Packages | Composer (`composer.lock` — **don't run `composer update`**), npm only in `e2e/` | |
+| PHP | **8.6** (Docker only) | run all PHP inside the container (host PHP/extensions differ) |
+| Framework | Laravel **13** (13.45), `laravel/ui` auth traits, in-repo `Form::` helper | upgraded from 5.1 by ADR 0002 |
+| DB | MySQL-compatible (dev: MariaDB 13.1; tests: `scrumwala_test`) | `config/database.php` default `mysql`, server `sql_mode` kept |
+| Frontend | Blade + Bootstrap 5.3 + jQuery 4.1/jQuery UI 1.14 (cdnjs + SRI) | see `DESIGN.md`; no JS build step |
+| Tests | PHPUnit 13 (`tests/Unit`, `tests/Feature`), Playwright 1.65 + axe (`e2e/`) | |
+| Packages | Composer (`composer.lock` — **no ad-hoc `composer update`**; majors via spec + ADR), npm only in `e2e/` | |
 | Infra | Docker Compose (`compose.yaml`, `docker/php/Dockerfile` — dev/CI only); GitHub Actions; no hosting defined | |
 
 ## 3. Repository map
 
 - `app/` models (`Project`, `Sprint`, `Issue`, `*Status`, `IssueType`, `User`), `Http/Controllers`, `Http/Requests`,
   `Console/Commands`, `Utils.php` — main edit area.
-- `app/Http/routes.php` routes · `resources/views/` Blade · `resources/assets/sass/app.scss` + committed `public/css/app.css`
+- `routes/web.php` routes (+ `routes/console.php` schedule) · `bootstrap/app.php` middleware · `resources/views/` Blade · `resources/assets/sass/app.scss` + committed `public/css/app.css`
 - `database/migrations/` — **append-only**; never edit existing files.
 - `tests/` PHPUnit · `e2e/` Playwright · `specs/` Spec Kit features (created by the first `/speckit-specify`) · `docs/` engineering docs
 - Do not edit: `vendor/`, `node_modules/`, `resources/assets/sass/bootstrap/`, `resources/assets/less/` (legacy),
@@ -49,10 +49,10 @@ quality and security bars apply even though the code is legacy.
 
 ## 5. Principles
 
-Smallest change that satisfies the requirement; match existing style (tabs, Laravel 5.1 idioms) over "modern" rewrites;
-KISS/YAGNI before abstractions; DRY only when duplication is real and stable; keep controllers thin (SoC). Don't
-refactor code you weren't asked to touch — note it instead. Everything must run on PHP 7.0 (no typed properties,
-`??=`, arrow fns, `match`, nullable/void return types).
+Smallest change that satisfies the requirement; match existing style (tabs, existing class layout — models stay in
+`app/`) over "modern" rewrites; KISS/YAGNI before abstractions; DRY only when duplication is real and stable; keep
+controllers thin (SoC). Don't refactor code you weren't asked to touch — note it instead. Target PHP 8.6 / Laravel 13;
+new code may use current PHP syntax (typed properties, `match`, arrow fns).
 
 ## 6. Architecture & coding rules (summary)
 
@@ -60,7 +60,7 @@ refactor code you weren't asked to touch — note it instead. Everything must ru
 - `findOrFail()` for ids from requests; `DB::transaction()` around multi-row updates (issue ordering!).
 - Output with `{{ }}`; `{!! !!}` only for Form/HTML helpers. No secrets or real-looking fallbacks in `config/`.
 - Logging: `Log::` without personal data. Comments explain *why*, not what.
-- Full rules + tech-debt register (T1–T10): `docs/architecture/architecture-rules.md` — **Read when** touching
+- Full rules + tech-debt register (T1–T13): `docs/architecture/architecture-rules.md` — **Read when** touching
   controllers/models/routes/migrations or any Standard/Critical change.
 
 ## 7. Workflow
@@ -92,14 +92,14 @@ One owner per phase; load a skill only when entering that phase. Full table and 
 scripts/setup-ai.sh [--e2e]                                   # first-time setup (idempotent)
 docker compose up -d --wait                                   # app → http://127.0.0.1:8080
 docker compose exec -T app php artisan migrate --force        # DB is tmpfs: re-run after every restart
-docker compose run --rm -T app vendor/bin/phpunit             # PHPUnit (PHP 7.0)
+docker compose run --rm -T app php artisan test               # PHPUnit 13 on MariaDB scrumwala_test (PHP 8.6)
 scripts/verify.sh [--e2e] [--security]                        # local gate (CI subset): validate, php -l, phpunit, gitleaks, hook tests
 (cd e2e && npx playwright test)                               # E2E + a11y (needs running, migrated app)
 scripts/verify-ai.sh                                          # agent wiring check
 docker compose down                                           # stop (drops DB)
 ```
-No formatter, type checker or static analyser is configured (none supports PHP 7.0 targets well); `php -l` + review
-apply. Never run PHP/artisan/composer on the host.
+No type checker or static analyser is configured yet; `laravel/pint` is installed but not enforced (adopting it or
+phpstan/larastan is a follow-up); `php -l` + review apply. Never run PHP/artisan/composer on the host.
 
 ## 10. Testing & QA
 

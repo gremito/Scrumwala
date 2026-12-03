@@ -9,18 +9,18 @@
             </a>
             <div class="row issue-actions-attributes">
                 <div class="col-md-4 issue-actions">
-                    <div class="btn-group pull-left">
-                        <button class="btn btn-default">
+                    <div class="btn-group float-start">
+                        <button class="btn btn-outline-secondary">
                             <a href="/issues/{{$issue->id}}/edit">Edit</a>
                         </button>
-                        <button type="button" class="btn btn-default archive-issue">Archive</button>
+                        <button type="button" class="btn btn-outline-secondary archive-issue">Archive</button>
                     </div>
                 </div>
                 <div class="col-md-4">
 
                 </div>
                 <div class="col-md-4">
-                    <div class="btn-group pull-right">
+                    <div class="btn-group float-end">
                         @if($issue->deadline)
                             <span class="issue-deadline">
                                 <img alt="deadline" title="deadline" width="18" height="18" src="{{asset('css/icons/ic_schedule_black_36dp.png')}}"/>

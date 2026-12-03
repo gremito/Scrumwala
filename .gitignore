@@ -4,6 +4,8 @@
 .idea/
 /storage/logs/*
 npm-debug.log
+.phpunit.result.cache
+/.phpunit.cache
 # AI-native dev environment
 .claude/settings.local.json
 CLAUDE.local.md
