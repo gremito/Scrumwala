@@ -4,3 +4,9 @@
 .idea/
 /storage/logs/*
 npm-debug.log
+# AI-native dev environment
+.claude/settings.local.json
+CLAUDE.local.md
+node_modules/
+/test-results/
+/e2e/playwright-report/

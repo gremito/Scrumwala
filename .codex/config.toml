@@ -1,0 +1,14 @@
+# Project-scoped Codex settings (loaded only when this project is trusted in Codex).
+# Shared rules live in AGENTS.md; keep this file to Codex-only configuration.
+
+# Sandbox: edits limited to the workspace, no network from commands by default.
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"
+
+[sandbox_workspace_write]
+network_access = false
+
+# Same MCP server and pin as .mcp.json (Claude Code). Update both together (scripts/update-ai.sh).
+[mcp_servers.playwright]
+command = "npx"
+args = ["-y", "@playwright/mcp@0.0.86", "--isolated", "--headless", "--allowed-origins", "http://127.0.0.1:8080;http://localhost:8080", "--output-dir", "test-results/mcp"]

@@ -1,0 +1,10 @@
+# Changes to quality gates, agent permissions and migrations need owner review.
+# Takes effect only with branch protection "Require review from Code Owners" (human setting).
+/.github/                @gremito
+/.claude/                @gremito
+/.codex/                 @gremito
+/AGENTS.md               @gremito
+/.specify/memory/        @gremito
+/database/migrations/    @gremito
+/config/                 @gremito
+/.gitleaks-baseline.json @gremito

@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
+    "SUPERPOWERS_DISABLE_TELEMETRY": "1",
+    "DISABLE_TELEMETRY": "1"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(docker compose run --rm -T app vendor/bin/phpunit:*)",
+      "Bash(docker compose exec -T app vendor/bin/phpunit:*)",
+      "Bash(scripts/verify.sh:*)",
+      "Bash(scripts/verify-ai.sh:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Edit(./.env)",
+      "Edit(./vendor/**)",
+      "Edit(./node_modules/**)",
+      "Edit(./resources/assets/sass/bootstrap/**)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(php artisan migrate:fresh:*)",
+      "Bash(php artisan migrate:reset:*)",
+      "Bash(php artisan migrate:rollback:*)"
+    ],
+    "ask": [
+      "Bash(git push:*)",
+      "Bash(gh pr merge:*)",
+      "Bash(gh release:*)",
+      "Bash(composer require:*)",
+      "Bash(composer update:*)",
+      "Bash(npm install:*)",
+      "Bash(npx skills:*)",
+      "Bash(claude mcp add:*)",
+      "Bash(claude plugin:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "superpowers@claude-plugins-official": true
+  }
+}

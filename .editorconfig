@@ -1,0 +1,18 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+
+[*.php]
+# Existing code base uses tabs (Laravel 5.0/5.1 era style). Keep it; don't reformat untouched lines.
+indent_style = tab
+
+[*.{blade.php}]
+indent_style = space
+indent_size = 4
+
+[*.{js,ts,json,yml,yaml,md,sh,toml}]
+indent_style = space
+indent_size = 2

@@ -1,0 +1,153 @@
+# PR / main quality gates. Blocking vs informational jobs: docs/operations/deployment-policy.md#ci-gates
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+  ACTIONLINT_IMAGE: rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+  SEMGREP_IMAGE: semgrep/semgrep:1.188.0@sha256:6b9720fe4840fd9469f9189ce61a8cfa5ff6200c786e7ef5a822c3ec58f880c8
+  COMPOSER_AUDIT_IMAGE: composer:2.11.3@sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365
+
+jobs:
+  test:
+    name: Lint + PHPUnit (PHP 7.0)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Prepare .env
+        run: |
+          cp .env.example .env
+          sed -i 's/^DB_DATABASE=.*/DB_DATABASE=scrumwala/;s/^DB_USERNAME=.*/DB_USERNAME=scrumwala/;s/^DB_PASSWORD=.*/DB_PASSWORD=scrumwala/' .env
+          # Apache/PHP in the container run as www-data; the bind-mounted checkout belongs to the runner user.
+          mkdir -p test-results && chmod -R a+rwX storage bootstrap/cache test-results
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: vendor
+          key: vendor-php70-${{ hashFiles('composer.lock', 'composer.json') }}
+      - name: Build dev image
+        run: docker compose build
+      - name: Install dependencies
+        run: docker compose run --rm -T app composer install --no-interaction --no-scripts --prefer-dist
+      - name: Generate app key
+        run: docker compose run --rm -T app php artisan key:generate
+      - name: composer validate
+        run: docker compose run --rm -T app composer validate --no-check-lock --no-check-publish
+      - name: PHP syntax lint (PHP 7.0)
+        run: docker compose run --rm -T app sh -c 'find app config database tests resources/lang -name "*.php" -print0 | xargs -0 -n1 php -l >/dev/null'
+      - name: PHPUnit
+        run: docker compose run --rm -T app vendor/bin/phpunit --log-junit test-results/phpunit-junit.xml
+      - name: Agent guard-hook regression tests
+        run: scripts/test-guard-hook.sh
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phpunit-junit
+          path: test-results/phpunit-junit.xml
+          retention-days: 14
+          if-no-files-found: ignore
+
+  e2e:
+    name: E2E smoke + a11y (Playwright)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Prepare .env
+        run: |
+          cp .env.example .env
+          sed -i 's/^DB_DATABASE=.*/DB_DATABASE=scrumwala/;s/^DB_USERNAME=.*/DB_USERNAME=scrumwala/;s/^DB_PASSWORD=.*/DB_PASSWORD=scrumwala/' .env
+          # Apache/PHP in the container run as www-data; the bind-mounted checkout belongs to the runner user.
+          mkdir -p test-results && chmod -R a+rwX storage bootstrap/cache test-results
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: vendor
+          key: vendor-php70-${{ hashFiles('composer.lock', 'composer.json') }}
+      - name: Start app
+        run: |
+          docker compose build
+          docker compose run --rm -T app composer install --no-interaction --no-scripts --prefer-dist
+          docker compose run --rm -T app php artisan key:generate
+          docker compose up -d --wait
+          docker compose exec -T app php artisan migrate --force
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - name: Run Playwright
+        working-directory: e2e
+        run: |
+          npm ci --no-fund --no-audit
+          npx playwright install --with-deps chromium
+          npx playwright test
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: test-results/
+          retention-days: 7
+
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0, persist-credentials: false }
+      # MIT binary in a digest-pinned image (gitleaks-action is EULA-licensed; not used).
+      - name: gitleaks (new leaks only; known findings in .gitleaks-baseline.json)
+        run: docker run --rm -v "$PWD":/repo -w /repo "$GITLEAKS_IMAGE" git --redact --no-banner --baseline-path .gitleaks-baseline.json .
+
+  sast:
+    name: SAST (semgrep, new findings only on PRs)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0, persist-credentials: false }
+      - name: semgrep scan
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          args=(scan --config p/php --metrics off --error --exclude vendor --exclude e2e)
+          if [ -n "${BASE_SHA}" ]; then args+=(--baseline-commit "${BASE_SHA}"); fi
+          docker run --rm -v "$PWD":/src -w /src \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+            "$SEMGREP_IMAGE" semgrep "${args[@]}"
+        continue-on-error: ${{ github.event_name != 'pull_request' }}
+
+  workflow-lint:
+    name: actionlint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: docker run --rm -v "$PWD":/repo -w /repo "$ACTIONLINT_IMAGE" -color
+
+  dependency-audit:
+    name: composer audit (informational until framework upgrade)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: docker run --rm -v "$PWD":/app -w /app "$COMPOSER_AUDIT_IMAGE" audit --locked --format=plain

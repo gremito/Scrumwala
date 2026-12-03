@@ -1,0 +1,24 @@
+# Local dev & test environment (also used by CI). Usage: see AGENTS.md "Commands".
+services:
+  app:
+    build: ./docker/php
+    image: scrumwala-dev:php7.0
+    ports: ["127.0.0.1:8080:80"]
+    volumes: [".:/var/www/html"]
+    environment:
+      DB_HOST: db
+    depends_on:
+      db: { condition: service_healthy }
+  db:
+    image: mariadb:10.11@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
+    environment:
+      MARIADB_DATABASE: scrumwala
+      MARIADB_USER: scrumwala
+      MARIADB_PASSWORD: scrumwala
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    tmpfs: ["/var/lib/mysql"]
