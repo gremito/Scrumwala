@@ -34,6 +34,9 @@ Categories: **Core** (always) · **Recommended** (adopted for this project) · *
 | composer audit | Composer 2.11.3 image @ `5b2137f1…` | MIT | Core | dependency advisories | CI (informational) | — | bump |
 | [Renovate](https://github.com/renovatebot/renovate) (hosted app) | config only | AGPL-3.0 (hosted app; nothing self-hosted) | Recommended | pin/digest update PRs | `renovate.json` (validated) | — | **human must install the GitHub App** |
 | GitHub Actions | checkout v7.0.1, cache v5.1.0, upload-artifact v7.0.2, setup-node v7.2.0 — all by SHA | MIT | Core | CI | `.github/workflows/` | — | Renovate (`helpers:pinGitHubActionDigests`) |
+| [Laravel Rust](https://github.com/laravel/rust-framework) crate `laravel-rust` (beta 0.x) | `=0.2.0` (exact pin, `rust/Cargo.lock`), feature `database-mysql` only | MIT | Recommended (migration target, not in production) | framework for the Rust port (spec 003, ADR 0003) | `rust/` | — | bump the exact pin deliberately (0.x may break APIs; read upstream `UPGRADE.md`); verified 2026-12-04 |
+| [laravel/rust](https://github.com/laravel/rust) starter app | v0.2.0 (commit `46f2828`, tarball sha256 `57ab5146…`) | MIT | Recommended | initial `rust/` scaffold (copied once, then owned by this repo) | `rust/` | — | not tracked upstream; compare with new tags by hand. Its `AGENTS.md`/`CLAUDE.md`/`.agents/skills`/`.github` were **not** imported (see Deferred) |
+| rust image | `1.100.1-slim-bookworm` @ `e7e97f5b…` (+ curl) | MIT/Apache-2.0 (Rust), Debian | Core (for `rust/` only) | toolchain for the Rust port (dev/CI only); compose profile `rust` | `docker/rust/Dockerfile`, `compose.yaml` | — | bump tag+digest |
 
 ## Optional (personal, not configured in repo)
 
@@ -59,6 +62,7 @@ Categories: **Core** (always) · **Recommended** (adopted for this project) · *
 | Locust | 2.48.0 | MIT | no SLA / hosting | performance requirement |
 | OpenTelemetry Collector, Prometheus, Grafana (AGPL-3.0), Uptime Kuma | current | various | nothing deployed; prefer host-managed monitoring | production hosting decided |
 | OpenTofu, Checkov | v1.13.11 / 3.4.14 | MPL-2.0 / Apache-2.0 | no IaC | infra as code introduced |
+| laravel/rust starter's agent files (`AGENTS.md`, `CLAUDE.md`, 8 skills in `.agents/skills/`) and `.github/workflows/ci.yml` | v0.2.0 | MIT | third-party agent instructions need review against our AGENTS.md before loading (a nested `CLAUDE.md` would auto-load); the CI file targets PostgreSQL and would not run from `rust/` | Rust porting work starts (spec 003 tasks) — review, then add as skills / a `ci.yml` job (CI change needs human approval) |
 | Schemathesis, Prism, openapi-generator, OpenAPI spec | — | MIT/Apache-2.0 | no JSON API | API added (write OpenAPI first) |
 
 ## Rejected (not applicable)

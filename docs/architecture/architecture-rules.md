@@ -62,7 +62,8 @@ Domain: Project 1—n Sprint 1—n Issue. Each project has a `backlog` sprint (m
 | T10 | Secret-like literals in history (`config/app.php` key fallback, `config/services.php` secret) — `.gitleaks-baseline.json` | High if ever used |
 
 Platform upgrade done (ADR 0002, `specs/001-platform-upgrade/`). Next: Laravel Boost / Laravel AI SDK as Standard-track
-changes (see `docs/ai/oss-registry.md`, Deferred), then T3.
+changes (see `docs/ai/oss-registry.md`, Deferred), then T3. Laravel Rust port in preparation (ADR 0003 proposed,
+`specs/003-laravel-rust-migration/`): `rust/` is not production code yet; the rules above apply to the PHP app.
 
 ## ADRs
 

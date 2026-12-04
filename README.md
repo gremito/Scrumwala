@@ -72,6 +72,14 @@ AI 機能（`laravel/ai`）: ローカルの `.env` に、使用するプロバ�
 テストではキーは不要です — `Agent::fake()` を使用します。コーディングエージェントは `.mcp.json` から Laravel Boost MCP
 サーバーを利用します。これは `app` コンテナ内で動作するため、先に Docker を起動してください。
 
+Laravel Rust 版（移行作業中・本番未使用。spec 003 / ADR 0003）: `rust/` にあり、Docker だけでビルド・起動できます
+（ホストに Rust は不要）。既定の `docker compose up` では起動しません:
+
+```
+$ docker compose --profile rust up -d --wait rust   # http://127.0.0.1:8081/up（初回はビルドに数分かかります）
+$ docker compose --profile rust run --rm -T rust cargo test
+```
+
 ユーザーガイド（日本語・スクリーンショット付き）: [docs/wiki](docs/wiki/README.md) ·
 コントリビューターおよび AI エージェント向けルール: [AGENTS.md](AGENTS.md) · UI ルール: [DESIGN.md](DESIGN.md) ·
 環境の詳細: [docs/ai/environment.md](docs/ai/environment.md)

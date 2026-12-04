@@ -9,6 +9,33 @@ services:
       DB_HOST: db
     depends_on:
       db: { condition: service_healthy }
+  # Laravel Rust port (spec 003, ADR 0003). Opt-in: `docker compose --profile rust up -d --wait rust`.
+  # Not started by plain `docker compose up`, so the PHP workflow and CI are unchanged.
+  rust:
+    profiles: ["rust"]
+    build: ./docker/rust
+    image: scrumwala-dev:rust1.100
+    ports: ["127.0.0.1:8081:8000"]
+    volumes:
+      - "./rust:/app"
+      - "cargo-registry:/usr/local/cargo/registry"
+      - "cargo-git:/usr/local/cargo/git"
+      - "cargo-build:/usr/local/cargo/build"
+      - "cargo-target:/cargo-target"
+    environment:
+      CARGO_TARGET_DIR: /cargo-target
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: "8000"
+    # First start creates the git-ignored rust/.env with a fresh APP_KEY (never committed), then serves the app.
+    command: ["sh", "-c", "test -f .env || cargo run --quiet -- key:generate; exec cargo run"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20m # cold build of the dependency tree
+    depends_on:
+      db: { condition: service_healthy }
   db:
     image: mariadb:13.1.2@sha256:396c449ce655b679f6abca2ecbcf7c2dfe1df233b3f22d83f2db17d5fcd1006c
     environment:
@@ -23,3 +50,9 @@ services:
       retries: 20
     volumes: ["./docker/db/init:/docker-entrypoint-initdb.d:ro"]
     tmpfs: ["/var/lib/mysql"]
+
+volumes:
+  cargo-registry:
+  cargo-git:
+  cargo-build:
+  cargo-target:
